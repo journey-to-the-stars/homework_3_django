@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Входящие - Почтовый клиент{% endblock %}
+
+{% block content %}
+<h1>Входящие</h1>
+
+{% if emails %}
+    <div class="list-group">
+        {% for email in emails %}
+        <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <div class="flex-grow-1">
+                <a href="{% url 'email_detail' email.pk %}" class="text-decoration-none text-reset">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1 {% if not email.is_read %}fw-bold{% endif %}">
+                            {{ email.subject }}
+                            {% if not email.is_read %}<span class="badge bg-primary ms-2">Новое</span>{% endif %}
+                        </h5>
+                        <small>{{ email.sent_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                    <p class="mb-1">От: {{ email.from_email }}</p>
+                </a>
+            </div>
+            <div class="btn-group ms-3" role="group">
+                <form action="{% url 'move_email' email.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="folder" value="archive">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="В архив">📁</button>
+                </form>
+                <form action="{% url 'move_email' email.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="folder" value="trash">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="В корзину">🗑️</button>
+                </form>
+                <form action="{% url 'delete_email' email.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-dark" title="Удалить навсегда">❌</button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">Нет писем.</p>
+        {% endfor %}
+    </div>
+
+    {% include 'includes/pagination.html' %}
+
+{% else %}
+    <p class="text-muted">Входящие пусты.</p>
+{% endif %}
+{% endblock %}

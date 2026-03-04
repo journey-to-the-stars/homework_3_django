@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Корзина - Почтовый клиент{% endblock %}
+
+{% block content %}
+<h1>Корзина</h1>
+
+{% if emails %}
+    <div class="list-group">
+        {% for email in emails %}
+        <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <div class="flex-grow-1">
+                <a href="{% url 'email_detail' email.pk %}" class="text-decoration-none text-reset">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">{{ email.subject }}</h5>
+                        <small>{{ email.sent_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                    <p class="mb-1">От: {{ email.from_email }} → Кому: {{ email.to_email }}</p>
+                </a>
+            </div>
+            <div class="btn-group ms-3" role="group">
+                <!-- Восстановление во входящие -->
+                <form action="{% url 'move_email' email.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="folder" value="inbox">
+                    <button type="submit" class="btn btn-sm btn-outline-success" title="Восстановить">↩️ Восстановить</button>
+                </form>
+                <!-- Окончательное удаление -->
+                <form action="{% url 'delete_email' email.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-dark" title="Удалить навсегда">❌</button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">Корзина пуста.</p>
+        {% endfor %}
+    </div>
+
+    {% include 'includes/pagination.html' %}
+
+{% else %}
+    <p class="text-muted">Корзина пуста.</p>
+{% endif %}
+{% endblock %}
